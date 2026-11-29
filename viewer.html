@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Details</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: #fff;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        img {
+            width: 100%;
+            display: block;
+            object-fit: contain;
+            max-height: 65vh;
+            background: #111;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 1.4rem;
+            color: #111;
+        }
+
+        p {
+            margin: 0 0 20px;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #444;
+            white-space: pre-wrap;
+        }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0066ff;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .download-btn:active {
+            background: #0052cc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <img id="preview" alt="Shared Image">
+        <div class="content">
+            <h1 id="imgTitle">Image Details</h1>
+            <p id="desc"></p>
+            <button id="downloadBtn" class="download-btn" style="display:none;">Download Image</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const imgUrl = params.get('img');
+        const title = params.get('title');
+        const desc = params.get('desc');
+
+        if (title) {
+            document.getElementById('imgTitle').textContent = title;
+            document.title = title;
+        }
+
+        document.getElementById('desc').textContent = desc || 'No description provided.';
+
+        if (imgUrl) {
+            document.getElementById('preview').src = imgUrl;
+            const btn = document.getElementById('downloadBtn');
+            btn.style.display = 'block';
+
+            btn.addEventListener('click', async () => {
+                btn.textContent = 'Downloading...';
+                try {
+                    const response = await fetch(imgUrl);
+                    const blob = await response.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    const safeName = (title || 'image').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                    a.download = safeName + '.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(blobUrl);
+                } catch (err) {
+                    // Fallback if external host blocks direct fetch (CORS)
+                    window.open(imgUrl, '_blank');
+                } finally {
+                    btn.textContent = 'Download Image';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
